@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surto Lab · imunidade coletiva</title>
+<style>
+/* Visual: vidro escuro, azul de sistema, estados com cor e forma bem separados */
+:root{
+  --bg:#0a0c11; --bg2:#121722; --card:rgba(255,255,255,.055); --card-borda:rgba(255,255,255,.11);
+  --tinta:#f5f5f7; --suave:#a1a1a8; --linha:rgba(255,255,255,.10); --campo:rgba(255,255,255,.07);
+  --acento:#0a84ff; --acento-2:#4da3ff; --foco:#ffd60a;
+  --susc:#d1d1d6; --prot:#30d158; --doente:#ff453a; --rec:#9b5cff; --ambar:#ff9f0a; --sim:#ffffff;
+  --g-sarampo:#ff9f0a; --g-rubeola:#5ac8fa; --g-gripe:#ff6bd6;
+  --sombra:0 10px 40px rgba(0,0,0,.35);
+  --fonte:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,system-ui,Roboto,Arial,sans-serif;
+}
+:root[data-theme="light"]{
+  --bg:#f2f2f7; --bg2:#ffffff; --card:rgba(255,255,255,.88); --card-borda:rgba(0,0,0,.08);
+  --tinta:#1d1d1f; --suave:#6e6e73; --linha:rgba(0,0,0,.10); --campo:rgba(0,0,0,.05);
+  --acento:#0071e3; --acento-2:#2a86e8; --foco:#b25f00;
+  --susc:#aeaeb2; --prot:#1fa84a; --doente:#e5372d; --rec:#7a2fd6; --ambar:#d97800; --sim:#ffffff;
+  --g-sarampo:#d97800; --g-rubeola:#0a9bd6; --g-gripe:#d6249f;
+  --sombra:0 8px 30px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+body{font-family:var(--fonte);background:radial-gradient(1200px 700px at 15% -10%,var(--bg2),var(--bg));background-color:var(--bg);color:var(--tinta);min-height:100vh;padding:16px 22px 22px;-webkit-font-smoothing:antialiased}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.marca{display:flex;align-items:center;gap:14px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,var(--acento-2),var(--acento));display:grid;place-items:center;box-shadow:0 6px 18px rgba(10,132,255,.35)}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--suave);font-size:15px;margin-top:2px}
+.grade{display:grid;grid-template-columns:320px minmax(0,1fr) 370px;gap:16px;align-items:start}
+.cartao{background:var(--card);border:1px solid var(--card-borda);border-radius:20px;padding:18px;box-shadow:var(--sombra);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.rotulo{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin-bottom:8px}
+.segmentos{display:grid;grid-template-columns:1fr;background:var(--campo);border-radius:12px;padding:3px;gap:2px}
+.segmentos button{border:0;background:transparent;color:var(--tinta);font:inherit;font-weight:600;font-size:15px;padding:9px 6px;border-radius:10px;cursor:pointer}
+.segmentos button.ativo{background:var(--acento);color:#fff;box-shadow:0 2px 8px rgba(10,132,255,.4)}
+.nota{font-size:13px;color:var(--suave);margin-top:8px;line-height:1.45}
+.numero{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.numero small{font-size:30px;color:var(--suave);font-weight:600;margin-left:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer;--p:70%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--acento) var(--p),var(--campo) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--campo)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--acento)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.atalhos{display:flex;gap:6px;margin:6px 0 12px}
+.atalhos button{flex:1;padding:8px 0;font-size:14px}
+button{font:inherit;color:var(--tinta);cursor:pointer}
+.chip{border:1px solid var(--card-borda);background:var(--campo);border-radius:10px;font-weight:600}
+.chip:hover{border-color:var(--acento-2)}
+.chip.ativo{background:var(--acento);border-color:var(--acento);color:#fff}
+.principal{width:100%;border:0;border-radius:14px;background:linear-gradient(180deg,var(--acento-2),var(--acento));color:#fff;font-weight:700;font-size:19px;padding:15px;margin-top:6px;box-shadow:0 8px 22px rgba(10,132,255,.35);transition:transform .08s}
+.principal:active{transform:scale(.985)}
+.secundario{width:100%;margin-top:9px;padding:12px;font-size:16px;border-radius:12px}
+.pequenos{display:flex;gap:8px;margin-top:9px}
+.pequenos button{flex:1;padding:9px;font-size:13.5px;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+#escola{width:min(100%,max(380px,calc(100vh - 200px)));margin:0 auto;display:block;border-radius:14px}
+canvas{display:block}
+#legenda{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;margin-top:14px;color:var(--suave)}
+#legenda span{display:flex;align-items:center;gap:7px}
+#legenda canvas{width:20px;height:20px}
+.placar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.placar div{background:var(--campo);border-radius:14px;padding:11px 6px;text-align:center}
+.placar b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.placar small{display:block;font-size:12px;color:var(--suave);line-height:1.25;margin-top:2px}
+.faixa{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--campo)}
+.faixa i{display:block;height:100%;transition:width .45s ease}
+.chaves{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13px;margin:10px 0 14px;color:var(--suave)}
+.chaves span{display:flex;align-items:center;gap:7px}
+.chaves b{color:var(--tinta);font-variant-numeric:tabular-nums}
+.ponto{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+#veredito{font-size:16.5px;font-weight:600;line-height:1.4;min-height:62px;padding:12px 14px;border-radius:14px;background:var(--campo);border-left:5px solid var(--acento);margin-bottom:14px}
+#veredito[data-tom="grande"]{border-left-color:var(--doente)}
+#veredito[data-tom="pequeno"]{border-left-color:var(--ambar)}
+#veredito[data-tom="rompeu"]{border-left-color:var(--prot)}
+h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin:14px 0 8px}
+#grafico{width:100%;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--suave);font-size:12px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--linha)}
+th:first-child,td:first-child{text-align:left}
+.rolagem{max-height:150px;overflow:auto}
+@media (max-width:1100px){.grade{grid-template-columns:1fr}#escola{width:min(100%,640px)}}
+@media (prefers-reduced-motion:reduce){.faixa i,.principal{transition:none}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="#fff"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3M5.3 5.3l2.3 2.3M16.4 16.4l2.3 2.3M18.7 5.3l-2.3 2.3M7.6 16.4l-2.3 2.3"/></svg></div>
+    <div><h1>Surto Lab</h1><p class="sub">Uma escola de 400 estudantes. Chega um caso. O que acontece?</p></div>
+  </div>
+  <button class="chip" id="tema" style="padding:9px 14px;font-size:14px">Tema claro</button>
+</header>
+
+<main class="grade">
+  <section class="cartao">
+    <span class="rotulo">Doença</span>
+    <div class="segmentos" id="doencas"></div>
+    <p class="nota" id="infoDoenca"></p>
+
+    <span class="rotulo" style="margin-top:20px">Cobertura vacinal da escola</span>
+    <div class="numero"><span id="cobValor">70</span><small>%</small></div>
+    <input type="range" id="cob" min="0" max="98" value="70" step="1" aria-label="Cobertura vacinal">
+    <div class="atalhos" id="atalhos"></div>
+
+    <button class="principal" id="rodar">▶ Soltar o surto</button>
+    <button class="chip secundario" id="cem">Repetir 100 vezes</button>
+    <div class="pequenos">
+      <button class="chip" id="copiar">Copiar tabela</button>
+      <button class="chip" id="limpar">Limpar registros</button>
+    </div>
+    <p class="nota">8 estudantes (2%) não podem se vacinar. Atalhos: espaço solta o surto, setas mudam a cobertura (Shift = de 5 em 5).</p>
+  </section>
+
+  <section class="cartao">
+    <canvas id="escola" width="1000" height="1000" role="img" aria-label="Mapa dos 400 estudantes"></canvas>
+    <div id="legenda"></div>
+  </section>
+
+  <section class="cartao">
+    <div class="placar">
+      <div><b id="pRodada">0</b><small>rodada de contágio</small></div>
+      <div><b id="pCasos" style="color:var(--doente)">0</b><small>casos no total</small></div>
+      <div><b id="pFrageis" style="color:var(--ambar)">0</b><small>de 8 que não podem vacinar adoeceram</small></div>
+    </div>
+    <div class="faixa" id="faixa" aria-hidden="true">
+      <i id="bProt" style="background:var(--prot)"></i><i id="bSusc" style="background:var(--susc)"></i><i id="bDoente" style="background:var(--doente)"></i><i id="bRec" style="background:var(--rec)"></i>
+    </div>
+    <div class="chaves">
+      <span><i class="ponto" style="background:var(--prot)"></i>protegidos <b id="nProt">0</b></span>
+      <span><i class="ponto" style="background:var(--susc)"></i>sem proteção <b id="nSusc">0</b></span>
+      <span><i class="ponto" style="background:var(--doente)"></i>doentes agora <b id="nDoente">0</b></span>
+      <span><i class="ponto" style="background:var(--rec)"></i>já adoeceram <b id="nRec">0</b></span>
+    </div>
+    <div id="veredito" role="status">Faça sua previsão antes de apertar o botão.</div>
+    <h2>Gráfico da turma: cobertura × casos</h2>
+    <canvas id="grafico" width="640" height="400" role="img" aria-label="Pontos de cobertura por número de casos"></canvas>
+    <h2>Registro das simulações</h2>
+    <div class="rolagem"><table>
+      <thead><tr><th>Doença</th><th>Cobertura</th><th>Casos</th><th>Sem vacina*</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table></div>
+    <p class="nota">* Casos entre os 8 que não podem se vacinar.</p>
+    <p class="nota">Modelo didático: contato ao acaso entre todos, sem isolamento nem vacinação de bloqueio. Os valores de R0 e de eficácia são aproximados e não preveem um surto real.</p>
+  </section>
+</main>
+
+<script>
+const N=400, FRAGEIS=8;
+const DOENCAS={
+  sarampo:{nome:'Sarampo',r0:12,ef:0.97,txt:'R0 usado: 12 (a literatura costuma citar 12 a 18). Eficácia: 97% com 2 doses.'}
+};
+const E={SUSC:0,PROT:1,DOENTE:2,REC:3};
+let doenca='sarampo', pessoas=[], timer=null, registros=[], rodada=0;
+const $=id=>document.getElementById(id);
+
+/* ---- simulação (mesma lógica da versão aprovada) ---- */
+function sortear(v){for(let i=v.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]];}return v;}
+function montar(cobertura,d){
+  const p=Array.from({length:N},()=>({e:E.SUSC,vac:false,fragil:false}));
+  const ordem=sortear([...p.keys()]);
+  ordem.slice(0,FRAGEIS).forEach(i=>p[i].fragil=true);
+  const elegiveis=ordem.slice(FRAGEIS);
+  const nVac=Math.min(elegiveis.length,Math.round(cobertura/100*N));
+  elegiveis.slice(0,nVac).forEach(i=>{p[i].vac=true;if(Math.random()<DOENCAS[d].ef)p[i].e=E.PROT;});
+  return p;
+}
+function casoInicial(p){
+  const s=p.filter(x=>x.e===E.SUSC);
+  if(s.length)s[Math.floor(Math.random()*s.length)].e=E.DOENTE;
+}
+function passo(p,d){
+  const doentes=p.filter(x=>x.e===E.DOENTE);
+  if(!doentes.length)return false;
+  const chance=1-Math.pow(1-DOENCAS[d].r0/(N-1),doentes.length);
+  const novos=p.filter(x=>x.e===E.SUSC&&Math.random()<chance);
+  doentes.forEach(x=>x.e=E.REC);
+  novos.forEach(x=>x.e=E.DOENTE);
+  return novos.length>0;
+}
+const casos=p=>p.filter(x=>x.e===E.DOENTE||x.e===E.REC).length;
+const frageis=p=>p.filter(x=>x.fragil&&(x.e===E.DOENTE||x.e===E.REC)).length;
+
+/* ---- desenho: cada estado tem cor E forma ---- */
+function cores(){
+  const css=getComputedStyle(document.documentElement), g=n=>css.getPropertyValue(n).trim();
+  return {est:[g('--susc'),g('--prot'),g('--doente'),g('--rec')],prot:g('--prot'),ambar:g('--ambar'),sim:g('--sim'),
+    suave:g('--suave'),linha:g('--linha'),graf:{sarampo:g('--g-sarampo'),rubeola:g('--g-rubeola'),gripe:g('--g-gripe')}};
+}
+function desenharPessoa(c,x,y,r,q,K){
+  c.lineWidth=r*0.22;c.lineJoin='round';c.lineCap='round';
+  c.beginPath();
+  if(q.fragil){c.moveTo(x,y-r*1.2);c.lineTo(x+r*1.2,y);c.lineTo(x,y+r*1.2);c.lineTo(x-r*1.2,y);c.closePath();}
+  else c.arc(x,y,r,0,7);
+  c.fillStyle=K.est[q.e];c.fill();
+  if(q.fragil){c.strokeStyle=K.ambar;c.lineWidth=r*0.32;c.stroke();c.lineWidth=r*0.22;}
+  c.strokeStyle=K.sim;c.fillStyle=K.sim;
+  if(q.e===E.PROT){c.beginPath();c.moveTo(x-r*.5,y);c.lineTo(x-r*.1,y+r*.4);c.lineTo(x+r*.55,y-r*.4);c.stroke();}
+  if(q.e===E.DOENTE){c.fillRect(x-r*.13,y-r*.55,r*.26,r*.7);c.fillRect(x-r*.13,y+r*.3,r*.26,r*.26);}
+  if(q.e===E.REC){c.fillRect(x-r*.5,y-r*.13,r,r*.26);}
+  if(q.vac&&q.e!==E.PROT){c.strokeStyle=K.prot;c.lineWidth=r*0.22;c.beginPath();c.arc(x,y,r*1.2,0,7);c.stroke();}
+}
+function desenhar(){
+  const c=$('escola').getContext('2d'),K=cores();
+  c.clearRect(0,0,1000,1000);
+  pessoas.forEach((q,i)=>desenharPessoa(c,25+(i%20)*50,25+Math.floor(i/20)*50,17,q,K));
+  const n=[0,0,0,0];pessoas.forEach(q=>n[q.e]++);
+  $('pRodada').textContent=rodada;
+  $('pCasos').textContent=casos(pessoas);
+  $('pFrageis').textContent=frageis(pessoas);
+  $('nProt').textContent=n[1];$('nSusc').textContent=n[0];$('nDoente').textContent=n[2];$('nRec').textContent=n[3];
+  $('bProt').style.width=n[1]/N*100+'%';$('bSusc').style.width=n[0]/N*100+'%';
+  $('bDoente').style.width=n[2]/N*100+'%';$('bRec').style.width=n[3]/N*100+'%';
+}
+function legenda(){
+  const K=cores(),box=$('legenda');box.textContent='';
+  const itens=[['Sem proteção',{e:0}],['Protegido pela vacina',{e:1,vac:true}],['Doente agora',{e:2}],['Já adoeceu',{e:3}],['Vacina não pegou (anel)',{e:0,vac:true}],['Não pode vacinar (losango)',{e:0,fragil:true}]];
+  itens.forEach(([t,q])=>{const s=document.createElement('span');const k=document.createElement('canvas');k.width=k.height=40;desenharPessoa(k.getContext('2d'),20,20,13,q,K);s.append(k,t);box.append(s);});
+}
+function grafico(){
+  const cv=$('grafico'),c=cv.getContext('2d'),K=cores();
+  const W=640,H=400,e=62,d=34,t=14,b=56;
+  const X=v=>e+v/100*(W-e-d), Y=v=>H-b-v/N*(H-t-b);
+  c.clearRect(0,0,W,H);c.font='20px '+getComputedStyle(document.body).fontFamily;c.lineWidth=1;
+  c.strokeStyle=K.linha;c.fillStyle=K.suave;
+  for(let v=0;v<=400;v+=100){c.beginPath();c.moveTo(e,Y(v));c.lineTo(W-d,Y(v));c.stroke();c.textAlign='right';c.fillText(v,e-8,Y(v)+7);}
+  c.textAlign='center';
+  for(let v=0;v<=100;v+=25)c.fillText(v+'%',X(v),H-b+26);
+  c.fillText('cobertura vacinal',(W+e)/2,H-6);
+  c.save();c.translate(16,(H-b)/2);c.rotate(-Math.PI/2);c.fillText('casos',0,0);c.restore();
+  registros.forEach(r=>{
+    c.fillStyle=K.graf[r.d];
+    const x=X(r.cob),y=Y(r.casos);c.beginPath();
+    if(r.d==='sarampo')c.arc(x,y,8,0,7);
+    else if(r.d==='rubeola')c.rect(x-7,y-7,14,14);
+    else{c.moveTo(x,y-9);c.lineTo(x+9,y+8);c.lineTo(x-9,y+8);c.closePath();}
+    c.fill();
+  });
+}
+function registrar(d,cob,n,f){registros.unshift({d,cob,casos:n,f});tabela();grafico();}
+function tabela(){
+  $('linhas').innerHTML=registros.map(r=>`<tr><td>${DOENCAS[r.d].nome}</td><td>${r.cob}%</td><td>${r.casos}</td><td>${r.f}</td></tr>`).join('');
+}
+
+/* ---- controles ---- */
+const cobAtual=()=>+$('cob').value;
+function veredito(txt,tom){const v=$('veredito');v.textContent=txt;if(tom)v.dataset.tom=tom;else delete v.dataset.tom;}
+function parar(){if(timer){clearTimeout(timer);timer=null;}}
+function preparar(){
+  parar();rodada=0;pessoas=montar(cobAtual(),doenca);desenhar();
+  veredito('Faça sua previsão antes de apertar o botão.');
+}
+function rodar(){
+  parar();rodada=0;
+  const cob=cobAtual(),d=doenca;
+  pessoas=montar(cob,d);casoInicial(pessoas);rodada=1;desenhar();
+  veredito('Um caso chegou à escola…');
+  const tique=()=>{
+    const continua=passo(pessoas,d);
+    if(continua)rodada++;
+    desenhar();
+    if(continua){timer=setTimeout(tique,750);return;}
+    timer=null;
+    const n=casos(pessoas),f=frageis(pessoas);
+    if(n>=40)veredito(`Surto grande: ${n} casos (${Math.round(n/N*100)}% da escola).`,'grande');
+    else if(n>5)veredito(`Surto pequeno: ${n} casos antes de a corrente se romper.`,'pequeno');
+    else veredito(`A corrente se rompeu cedo: ${n} caso(s).`,'rompeu');
+    registrar(d,cob,n,f);
+  };
+  timer=setTimeout(tique,750);
+}
+function umaVez(cob,d){const p=montar(cob,d);casoInicial(p);while(passo(p,d));return {n:casos(p),f:frageis(p)};}
+function repetir(){
+  parar();
+  const cob=cobAtual(),d=doenca;let soma=0,grandes=0;
+  for(let i=0;i<100;i++){const r=umaVez(cob,d);soma+=r.n;if(r.n>=40)grandes++;}
+  veredito(`Em 100 repetições com ${cob}%: surto grande em ${grandes} delas; média de ${Math.round(soma/100)} casos.`,grandes>=50?'grande':grandes>0?'pequeno':'rompeu');
+}
+function copiar(){
+  const txt=['Doença\tCobertura (%)\tCasos\tNão podem vacinar e adoeceram',...registros.map(r=>`${DOENCAS[r.d].nome}\t${r.cob}\t${r.casos}\t${r.f}`)].join('\n');
+  const ok=()=>veredito('Tabela copiada. Cole na planilha com Ctrl+V.');
+  const manual=()=>{const a=document.createElement('textarea');a.value=txt;document.body.append(a);a.select();document.execCommand('copy');a.remove();ok();};
+  navigator.clipboard?navigator.clipboard.writeText(txt).then(ok,manual):manual();
+}
+const boxD=$('doencas');
+Object.entries(DOENCAS).forEach(([k,v])=>{
+  const b=document.createElement('button');b.textContent=v.nome;b.dataset.k=k;
+  b.onclick=()=>{doenca=k;marcar();preparar();};boxD.append(b);
+});
+function marcar(){[...boxD.children].forEach(b=>b.classList.toggle('ativo',b.dataset.k===doenca));$('infoDoenca').textContent=DOENCAS[doenca].txt;}
+const boxA=$('atalhos');
+[0,50,80,95,98].forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent=v+'%';b.dataset.v=v;b.onclick=()=>definirCob(v);boxA.append(b);});
+function definirCob(v){$('cob').value=Math.max(0,Math.min(98,v));sincronizar();preparar();}
+function sincronizar(){
+  const v=cobAtual();$('cobValor').textContent=v;$('cob').style.setProperty('--p',v/98*100+'%');
+  [...boxA.children].forEach(b=>b.classList.toggle('ativo',+b.dataset.v===v));
+}
+$('cob').oninput=()=>{sincronizar();preparar();};
+$('rodar').onclick=rodar;$('cem').onclick=repetir;$('copiar').onclick=copiar;
+$('limpar').onclick=()=>{registros=[];tabela();grafico();};
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();rodar();}
+  else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();definirCob(cobAtual()+(e.code==='ArrowRight'?1:-1)*(e.shiftKey?5:1));}
+});
+function aplicarTema(t){
+  document.documentElement.dataset.theme=t;$('tema').textContent=t==='dark'?'Tema claro':'Tema escuro';
+  try{localStorage.setItem('surtolab-tema',t);}catch(_){}
+  legenda();desenhar();grafico();
+}
+$('tema').onclick=()=>aplicarTema(document.documentElement.dataset.theme==='dark'?'light':'dark');
+let temaSalvo='dark';try{temaSalvo=localStorage.getItem('surtolab-tema')||'dark';}catch(_){}
+document.documentElement.dataset.theme=temaSalvo;$('tema').textContent=temaSalvo==='dark'?'Tema claro':'Tema escuro';
+marcar();sincronizar();legenda();preparar();grafico();
+</script>
+</body>
+</html>
